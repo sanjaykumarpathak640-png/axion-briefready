@@ -7,6 +7,9 @@ node_modules/
 .next/
 out/
 
+# Vercel local state
+.vercel/
+
 # Local environment secrets
 .env
 .env.local

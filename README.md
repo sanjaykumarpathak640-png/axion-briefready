@@ -1,74 +1,107 @@
 # BriefReady
 
-BriefReady is an AI-powered **client brief intelligence platform** built with Next.js, React, TypeScript, and Tailwind CSS. It transforms unstructured client emails, chats, and meeting notes into evidence-backed project briefs with programmatic **"No quote, no claim"** source verification.
+**Team AXION · IIT Patna**
 
-## Visual & Editorial Design
+**Live demo:** https://briefready-hazel.vercel.app/
 
-Recreated faithfully from the BriefReady reference direction (`https://briefready-gamma.vercel.app/`):
-- **Walnut, archival paper & brass palette** with both **Light mode** (`#f6f1e7` paper) and **Dark mode** (`#171411` walnut) via the header theme toggle.
-- **Typography:** `Newsreader` (editorial serif headings), `IBM Plex Sans` (UI/body), and `IBM Plex Mono` (badges, metrics, and readouts).
-- **Signature header:** Sticky top bar with walnut accent strip and brass hairline.
-- **Accessible evidence highlighting:** Every requirement status uses both color and distinct underline style (`solid` green = Confirmed, `dashed` amber = Unclear, `dotted` purple = Needs check, `wavy` red = Conflict).
+> **Note on analysis mode:** The live deployment currently runs the **rule-based Local Analyzer** with exact word-for-word quote verification (no API key required). Google Gemini AI integration is **optional**.
 
-## Core Features
+---
 
-1. **Client Request Composer (`/`):**
-   - Multi-paragraph text area with live character counter (`20–25,000` chars).
-   - **Project type (Industry lens) pills:** `Auto-detect`, `Web & app`, `Creator sponsorship`, `Video editing`, and `Brand & design`.
-   - Drag-and-drop or browse to import `.eml`, `.txt`, and `.md` files.
-   - Sample brief loaders (Yoga Studio, Indie Game, Restaurant Redesign, and Multi-Message Email with Conflicts & Prompt Injection).
-   - Automatic client-side and server-side **PII masking** (emails, phone numbers, accidental API keys) before calling Gemini.
-2. **Programmatic Quote Verification Gate (`src/lib/verifier.ts`):**
-   - Every `CONFIRMED` requirement must contain a verbatim substring matching the client's original message.
-   - Altered or unquoted claims are **automatically downgraded to `NEEDS CHECK`**.
-   - Editing the source message immediately re-checks every quotation and flags invalidated evidence.
-   - Prompt-injection guard ignores meta-instructions aimed at manipulating the analyzer.
-3. **4-Stage Interactive Workspace (`/workspace`):**
-   - **Stage 1 — What we understood:** Split-pane source highlighter, filterable/editable requirement cards, scope conflict detector (never auto-resolved), prompt-injection warning, and Assumption Control panel.
-   - **Stage 2 — Key clarifications needed:** Prioritized questions (`HIGH`/`MEDIUM`/`LOW`), **Terms Guard** flagging vague wording (`modern`, `premium`, `quickly`, `easy to update`, etc.) with copyable replies, email/bullet/Markdown copy buttons, inline editing, and answer tracking.
-   - **Stage 3 — Proposed scope & optional ideas:** Editable deliverables & acceptance criteria checklist (add, edit, delete, reorder, verify — editing a verified criterion **automatically invalidates verification**), optional ideas kept separate from readiness until promoted, timeline date cues, and dependencies.
-   - **Stage 4 — Final developer-ready brief:** Editable 10-section structured brief (unresolved items remain explicitly labeled **`TO BE CONFIRMED`**), ready-to-copy Developer Build Prompt, **Download Markdown (`.md`)**, **Export JSON (`.json`)**, **Copy Brief**, and clean **Print / PDF**.
-4. **Multi-Project Workspace & Persistence:**
-   - LocalStorage persistence seeded with two realistic sample projects on first load.
-   - Create, switch, rename, and delete projects (with confirmation dialogs).
-   - Validated JSON workspace import with confirmation before replacing existing data.
+## The Problem
 
-## Tech Stack
+Client requests rarely arrive as clean specifications. They show up across forwarded emails, chat threads, and Hinglish messages filled with vague adjectives (`"modern"`, `"premium"`, `"jaldi"`), contradictory budgets or deadlines, missing ownership decisions, and unverified assumptions. When teams guess what a client meant, scope creep, missed expectations, and rework follow.
 
-- **Framework:** Next.js 15 (App Router) + React 19 + TypeScript
-- **Styling:** Tailwind CSS v4 + custom CSS design tokens
-- **Icons:** Lucide React
-- **AI Backend:** Optional Google Gemini API (`GEMINI_API_KEY`) via server route `/api/analyze`, with automatic fallback to a deterministic local analyzer when unconfigured or unreachable.
+BriefReady turns an unstructured client message into a structured, evidence-backed project brief under one core rule:
 
-## Local Setup
+> **No quote, no claim.**
+
+---
+
+## Features
+
+- **Client Request Composer (`/`):**
+  - Paste multi-paragraph English or Hinglish messages (`20–25,000` characters) or import `.eml`, `.txt`, and `.md` files.
+  - Project type lenses (`Auto-detect`, `Web & app`, `Creator sponsorship`, `Video editing`, and `Brand & design`).
+  - Built-in sample briefs (including conflicting statements and a prompt-injection test line).
+  - Voice dictation support with clear error messaging when browser support or microphone permission is unavailable.
+- **Programmatic Quote Verification (`src/lib/verifier.ts`):**
+  - Every confirmed or unclear message-based requirement is checked verbatim against the original client text.
+  - Unsupported or altered quotes are downgraded to `NEEDS CHECK`.
+  - Prompt-injection lines attempting to override analysis rules are flagged and ignored.
+  - PII masking (`src/lib/pii.ts`) redacts emails, phone numbers, and API-key patterns before any optional Gemini call.
+- **4-Stage Workspace (`/workspace`):**
+  1. **What we understood:** Split-pane source highlighter, status filters (`CONFIRMED`, `UNCLEAR`, `MISSING`, `NEEDS CHECK`), conflict detector (conflicting items stay `UNCLEAR` until resolved with an explicit option or typed decision), **Why this score?** breakdown, and duplicate-project detection.
+  2. **Key clarifications needed:** Prioritized questions (`HIGH`/`MEDIUM`/`LOW`), **Terms Guard** for vague wording with word-boundary-safe quotes, copyable email/bullet/Markdown follow-ups, client answer link (`/answer`), and paste-client-reply matching with **Preview → Apply / Cancel**.
+  3. **Proposed scope & optional ideas:** Editable deliverables & acceptance-criteria checklist (editing a verified criterion invalidates its verification), conditional **optional ideas** kept separate until promoted, categorized date cues (`project deadline`, `client asset delivery`, `meeting/event`, `approval date`), and dependencies.
+  4. **Final developer-ready brief:** Editable 10-section brief where unresolved items stay labeled **`TO BE CONFIRMED`**, developer build prompt, **Download Markdown**, **Export JSON**, **Copy brief**, read-only **Share link** (`/brief`), and **Print / PDF**.
+- **Client Share Links & Multi-Project Persistence:**
+  - Local-first `localStorage` workspace with create, rename, delete, validated JSON import (with confirmation), and PII-scrubbed URL-hash `/answer` and `/brief` links that open without the sender's `localStorage`.
+- **Editorial Theme & Responsive Layout:**
+  - Light (archival paper) and Dark (walnut) themes with `Newsreader`, `IBM Plex Sans`, and `IBM Plex Mono`, lazy-loaded Three.js 3D desk storytelling with reduced-motion/low-spec static fallback, and responsive mobile navigation (`360px+`).
+
+---
+
+## How It Works
+
+1. **Input & PII masking:** Client text is checked for length (`20–25,000` chars) and sensitive patterns (emails, phones, key-like strings) are masked before optional external AI analysis.
+2. **Analysis (`POST /api/analyze`):**
+   - If `GEMINI_API_KEY` is configured on the server, the masked request is sent to Google Gemini (`x-goog-api-key` header, default model `gemini-3.5-flash-lite`), falling back automatically to the Local Analyzer on timeout, quota, or API/JSON errors.
+   - Otherwise, BriefReady runs its deterministic rule-based **Local Analyzer** directly (`src/lib/local-analyzer.ts`).
+3. **Shared post-processing (`src/lib/post-process.ts`) & quote gate (`src/lib/verifier.ts`):** Both paths pass through identical logic that enforces verbatim quotes, keeps open-conflict items `UNCLEAR`, eliminates false `MISSING` claims, categorizes dates by local context, deduplicates requirements/questions, formats currency (`$12,000`, `₹2,00,000`), and computes the additive readiness score.
+4. **Interactive resolution:** Conflict resolutions (`src/lib/conflict-resolution.ts`) and client answers (`src/lib/answer-resolution.ts`) update linked requirements, questions, readiness score, brief sections, exports, and share links without presenting typed decisions as verbatim quotes from the original message.
+
+---
+
+## Tech Stack (from the codebase)
+
+- **Framework:** Next.js `15.5.31` (App Router)
+- **UI Runtime:** React `19.0.9` & React DOM `19.0.9`
+- **Language:** TypeScript `5.8.3`
+- **Styling:** Tailwind CSS `4.1.8` (`@tailwindcss/postcss`) + custom CSS tokens (`src/app/globals.css`)
+- **Icons:** `lucide-react` `^0.511.0`
+- **3D Visuals:** Vendored Three.js assets in `public/vendor/three/` with lazy-loaded GLB/WebP scene (`public/desk/`)
+- **Optional AI Backend:** Google Gemini REST API (`generativelanguage.googleapis.com`, `x-goog-api-key` header, default `gemini-3.5-flash-lite`) via `/api/analyze` and `/api/health`
+- **Storage & Sharing:** Browser `localStorage` + PII-scrubbed URL hash links (`/brief`, `/answer`)
+- **Testing:** TypeScript + Node built-in test runner (`node --test`) — `tests/acceptance.test.ts` and `tests/regression.test.ts` (24 tests)
+- **Deployment:** Vercel (Next.js App Router)
+
+---
+
+## How to Run Locally
 
 ```bash
-cd briefready
 npm install
 cp .env.example .env.local
-# Optionally set GEMINI_API_KEY in .env.local
+# Optional: set GEMINI_API_KEY (and optionally GEMINI_MODEL) in .env.local
 npm run dev
 ```
 
 Open `http://localhost:3000`.
 
+### Scripts
+
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start the Next.js development server |
+| `npm run build` | Build the production bundle |
+| `npm run start` | Start the production server |
+| `npm run typecheck` | Run TypeScript type checking (`tsc --noEmit`) |
+| `npm test` | Compile and run all 24 acceptance & regression tests |
+
 ### Environment Variables (`.env.example`)
 
 | Variable | Required | Description |
 | --- | --- | --- |
-| `GEMINI_API_KEY` | No | Enables live Google Gemini analysis on `/api/analyze`. Never exposed to the browser. |
-| `GEMINI_MODEL` | No | Optional Gemini model name (defaults to `gemini-2.0-flash`). |
+| `GEMINI_API_KEY` | No | Server-only Google AI Studio key enabling optional Gemini analysis on `/api/analyze`. Never exposed to the browser. |
+| `GEMINI_MODEL` | No | Optional Gemini model override (defaults to `gemini-3.5-flash-lite`). |
 
-When `GEMINI_API_KEY` is omitted, BriefReady transparently runs its local deterministic analyzer with the exact same character-by-character quote verification engine.
+Without `GEMINI_API_KEY`, BriefReady runs cleanly using the rule-based Local Analyzer.
 
-## Deployment (Vercel)
+---
 
-1. Push the `briefready` directory to GitHub (or deploy directly with `vercel`).
-2. In your Vercel project settings, optionally add `GEMINI_API_KEY` (and `GEMINI_MODEL`).
-3. Deploy — Next.js App Router API routes (`/api/analyze`, `/api/health`) run as serverless functions automatically.
+## Project History
 
-## Reference Assumptions & Notes
+This repository builds on earlier BriefReady work, refining the evidence-verification pipeline, conflict and client-answer resolution, Hinglish support, PII masking, responsive mobile layout, share links, and production deployment readiness.
 
-- The live reference site's static assets and stylesheet tokens (`theme.css`, `lens.css`, `workflow.css`, `council-fixes.css`) were inspected directly to reproduce its exact visual design system, copy, sample briefs, and 4-stage workflow.
-- Because the browser subagent's Chrome DevTools MCP server was unavailable in this session, visual verification was performed via static asset/style analysis, production build verification, and live HTTP route probing.
-- Real-time cloud sync / Firebase authentication and Three.js 3D desk scroll animation from the reference were omitted in favor of a fast, self-contained, local-first workspace with full import/export portability.
+**Contributor credits:** _(Add Team AXION contributor names, roles, and GitHub handles here.)_
