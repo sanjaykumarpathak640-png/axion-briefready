@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Next.js build output
+.next/
+out/
+
+# Local environment secrets
+.env
+.env.local
+.env.*.local
+
+# Test build output
+.test-dist/
+
+# Exported source archives
+public/briefready-source.zip
+
+# Misc
+.DS_Store
+*.log
