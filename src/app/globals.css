@@ -140,6 +140,12 @@ body {
   }
 }
 
+@media (min-width: 768px) {
+  .br-header .br-cal-mobile-only {
+    display: none;
+  }
+}
+
 /* Animated brass magnifying lens over reviewing desk */
 @keyframes brLensMove {
   0%, 100% { transform: translate(0, 0) rotate(0deg); }

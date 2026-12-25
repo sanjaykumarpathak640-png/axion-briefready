@@ -120,7 +120,11 @@ export function Stage1Understood({
           What we understood
         </h2>
         <p className="max-w-[68ch] text-[14.5px] text-[var(--t-muted)]">
-          {project.meta.engineNote}
+          {project.meta.engine !== "gemini" &&
+          (!project.meta.engineNote ||
+            /GEMINI_API_KEY|\.env\.local/i.test(project.meta.engineNote))
+            ? "Analyzed with BriefReady's rule-based engine. Every quote is checked word for word against the client's message."
+            : project.meta.engineNote}
         </p>
       </header>
 

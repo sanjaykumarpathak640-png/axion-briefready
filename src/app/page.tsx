@@ -296,7 +296,7 @@ export default function HomePage() {
             </table>
             <p className="mt-3 text-[12.5px] text-[var(--t-faint)]">
               <AlertTriangle className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />
-              <strong>Gemini-only reference benchmark</strong> (validation split, 30 synthetic requests). The Local Analyzer uses deterministic rules and has not been benchmarked on that dataset — add <code>GEMINI_API_KEY</code> in <code>.env.local</code> to enable Gemini mode.
+              <strong>Gemini-only reference benchmark</strong> (validation split, 30 synthetic requests). The Local Analyzer uses deterministic rules and has not been benchmarked on that dataset.
             </p>
           </div>
         </div>

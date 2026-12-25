@@ -87,7 +87,7 @@ export function Header({
               aria-label="Open calendar"
               title="Calendar"
               className={`btn-secondary h-10 w-10 shrink-0 rounded-full p-0 sm:h-auto sm:w-auto sm:px-3 sm:py-1.5 sm:text-[13px] ${
-                onScrollSection ? "md:hidden" : "inline-flex"
+                onScrollSection ? "br-cal-mobile-only md:hidden" : "inline-flex"
               }`}
             >
               <Calendar className="h-4 w-4 shrink-0" />

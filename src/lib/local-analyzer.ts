@@ -564,7 +564,7 @@ export function runLocalAnalysis(
     meta: {
       engine: "local",
       engineNote:
-        "Analyzed with BriefReady’s deterministic local engine (no GEMINI_API_KEY configured). Every quote is still verified word for word; add GEMINI_API_KEY in .env.local for Gemini AI analysis.",
+        "Analyzed with BriefReady's rule-based engine. Every quote is checked word for word against the client's message.",
       analyzedAt: new Date().toISOString(),
       sourceHash: simpleHash(sourceText),
       detectedLens,
