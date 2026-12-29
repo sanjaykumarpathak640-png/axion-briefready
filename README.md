@@ -2,7 +2,8 @@
 
 **Team AXION · IIT Patna**
 
-**Live demo:** https://briefready-hazel.vercel.app/
+**Live demo:** https://briefready-hazel.vercel.app/  
+**Last updated:** December 29, 2026
 
 > **Note on analysis mode:** The live deployment currently runs the **rule-based Local Analyzer** with exact word-for-word quote verification (no API key required). Google Gemini AI integration is **optional**.
 
